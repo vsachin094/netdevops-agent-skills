@@ -1,16 +1,34 @@
-# netdevops-agent-skills
+# NetDevOps Agent Skills
 
-AI agent skills for network automation — transport, parsing, Ansible, Terraform, testing, observability, operations, and Cisco NSO.
+<div align="center">
 
-Each skill is organized in its own directory around a `SKILL.md`. Depending on the topic, a skill may also include examples, scripts, references, compatibility notes, and links to related skills.
+**Production-minded AI skills for transport, automation, validation, observability, operations, and Cisco NSO.**
 
-```bash
-python3 scripts/validate_skills.py
-```
+[![Skills](https://img.shields.io/badge/skills-69-2563eb?style=for-the-badge)](#skills-by-category)
+[![License: MIT](https://img.shields.io/badge/license-MIT-16a34a?style=for-the-badge)](LICENSE)
+[![Validated](https://img.shields.io/badge/structure-validator-passing-7c3aed?style=for-the-badge)](scripts/validate_skills.py)
+
+</div>
+
+Every skill is a focused, reusable playbook that gives coding agents the domain context, guardrails, workflows, examples, and verification steps needed to produce safer network changes.
+
+## ✨ Why this repository
+
+| Build faster | Stay safer | Operate consistently |
+|---|---|---|
+| Ready-to-use workflows for common NetDevOps tasks | Explicit guardrails, verification, rollback, and anti-hallucination guidance | Shared patterns across vendors, transports, IaC, and controllers |
+
+- **69 focused skills** organized by engineering domain
+- **Vendor-neutral foundations** with platform-specific examples
+- **Offline-first** documents, fixtures, and validation
+- **Agent-friendly** Markdown with predictable structure
+- **Security and operations aware**: secrets, change evidence, drift, rollback, and auditability
 
 ---
 
-## Quick Start
+## 🚀 Quick Start
+
+Clone and validate the collection:
 
 ```bash
 git clone https://github.com/vsachin094/netdevops-agent-skills.git
@@ -18,286 +36,193 @@ cd netdevops-agent-skills
 python3 scripts/validate_skills.py
 ```
 
-**Use a skill** — copy its directory into your project's agent skills folder:
+Install a skill into a project:
 
 ```bash
 mkdir -p .agents/skills
-cp -R skills/netmiko-core .agents/skills/
 cp -R skills/gnmi-client .agents/skills/
+cp -R skills/network-observability-stack .agents/skills/
 ```
 
-**Reference in your agent prompt:**
+Reference a skill directly in an agent prompt:
 
-```
+```text
 Use skills/gnmi-client/SKILL.md.
 Build a Python gNMI client that subscribes to interface counters on SR Linux.
-Follow the skill's verification steps and run any applicable tests.
+Follow the skill's verification steps and run applicable tests.
 ```
+
+> [!TIP]
+> Start with the skill closest to the task, then follow its **Related Skills** links for adjacent workflows.
 
 ---
 
-## Skill Map
+## 🧭 Explore the Collection
 
 ```mermaid
-graph TD
-    classDef transport fill:#e3f2fd,stroke:#1565c0,stroke-width:2px;
-    classDef parsing fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px;
-    classDef ansible fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
-    classDef terraform fill:#fff3e0,stroke:#ef6c00,stroke-width:2px;
-    classDef testing fill:#fce4ec,stroke:#c2185b,stroke-width:2px;
-    classDef observability fill:#f1f8e9,stroke:#558b2f,stroke-width:2px;
-    classDef operations fill:#e0f2f1,stroke:#00695c,stroke-width:2px;
-    classDef nso fill:#ede7f6,stroke:#5e35b1,stroke-width:2px;
-    classDef utilities fill:#fafafa,stroke:#616161,stroke-width:2px;
+flowchart LR
+  A[Network intent] --> B{Domain}
 
-    subgraph TRANSPORT["Transport (8)"]
-        T1[netmiko-core]
-        T2[ncclient-restconf]
-        T3[paramiko-ssh]
-        T4[async-network-automation]
-        T5[scrapli-netmiko-threaded]
-        T6[gnmi-client]
-        T7[gnmi-snmp-telemetry]
-        T8[netconf-automation]
-    end
+  B --> C[Transport]
+  B --> D[Parsing & Modeling]
+  B --> E[Automation]
+  B --> F[Testing]
+  B --> G[Observability]
+  B --> H[Operations]
+  B --> I[Cisco NSO]
+  B --> J[Utilities]
 
-    subgraph PARSING["Parsing & Modeling (6)"]
-        P1[ntc-textfsm]
-        P2[ttp-parsers]
-        P3[cli-regex]
-        P4[pyang-xpath]
-        P5[yang-model-dev]
-        P6[network-protocols-as-code]
-    end
+  C --> K[Collect & configure]
+  D --> K
+  E --> L[Deploy & change]
+  F --> M[Verify]
+  G --> N[Measure]
+  H --> O[Operate & recover]
+  I --> P[Orchestrate services]
+  J --> Q[Enrich & integrate]
 
-    subgraph ANSIBLE["Ansible (10)"]
-        A1[ansible-role-creation]
-        A2[ansible-custom-plugins]
-        A3[ansible-ee-build]
-        A4[ansible-vault-hygiene]
-        A5[ansible-dynamic-inventory]
-        A6[ansible-resource-modules]
-        A7[ansible-linux-networking]
-        A8[ansible-netcli-playbooks]
-        A9[ansible-pre-post-checks]
-        A10[ansible-awx-api]
-    end
+  K --> M
+  L --> M
+  N --> M
+  M --> R[Evidence & rollback]
+  O --> R
+  P --> R
+  Q --> R
 
-    subgraph TERRAFORM["Terraform (8)"]
-        TF1[tf-vpc-foundations]
-        TF2[tf-aws-networking]
-        TF3[tf-azure-gcp-networking]
-        TF4[tf-firewall-policies]
-        TF5[tf-module-hardening]
-        TF6[tf-state-surgery]
-        TF7[tf-aci-sdwan-meraki]
-        TF8[tf-to-ansible-inventory]
-    end
-
-    subgraph TESTING["Testing & Validation (12)"]
-        V1[containerlab-topologies]
-        V2[batfish-validation]
-        V3[network-testing-framework]
-        V4[config-diff-audit]
-        V5[config-sanitizer]
-        V6[network-config-drift-detection]
-        V7[forwardnetworks-nqe]
-        V8[tf-opa-policy]
-        V9[gh-actions-network-ci]
-        V10[cis-network-compliance]
-        V11[robot-network-test-automation]
-        V12[networking-concepts]
-    end
-
-    subgraph OBSERVABILITY["Observability (4)"]
-        O1[network-observability-stack]
-        O2[network-flow-observability]
-        O3[network-log-observability]
-        O4[network-synthetic-monitoring]
-    end
-
-    subgraph OPERATIONS["Operations (4)"]
-        OP1[gitops-network-automation]
-        OP2[network-device-onboarding]
-        OP3[network-change-runbooks]
-        OP4[asa-config-backup-restore]
-    end
-
-    subgraph NSO["Cisco NSO (5)"]
-        N1[nso-device-onboarding]
-        N2[nso-nano-services]
-        N3[nso-python-fastmap]
-        N4[nso-service-package-development]
-        N5[nso-xml-templates]
-    end
-
-    subgraph UTILITIES["Utilities (14)"]
-        U1[ipam-subnetting]
-        U2[jinja2-network-templates]
-        U3[cli-tool-packaging]
-        U4[network-data-pipelines]
-        U5[network-rest-clients]
-        U6[netbox-nautobot-api]
-        U7[nornir-napalm]
-        U8[netconf-restconf-payloads]
-        U9[pysnmp-automation]
-        U10[pyats-genie]
-        U11[k8s-network-policy]
-        U12[vault-network-secrets]
-    end
-
-    %% Key cross-category relationships
-    T6 -.-> O1
-    T7 -.-> O1
-    V1 --> V3
-    V2 --> V3
-    V4 --> V6
-    V5 --> V6
-    V7 --> V3
-    OP1 --> V1
-    OP2 --> V1
-    OP3 --> V4
-    A9 --> OP3
-    U2 --> P6
-    A1 --> OP3
-    TF8 --> A5
-    P6 --> A6
-    T8 --> A7
-    P4 --> P1
-    P4 --> P2
-
-    class T1,T2,T3,T4,T5,T6,T7,T8 transport;
-    class P1,P2,P3,P4,P5,P6 parsing;
-    class A1,A2,A3,A4,A5,A6,A7,A8,A9,A10 ansible;
-    class TF1,TF2,TF3,TF4,TF5,TF6,TF7,TF8 terraform;
-    class V1,V2,V3,V4,V5,V6,V7,V8,V9,V10,V11,V12 testing;
-    class O1,O2,O3,O4 observability;
-    class OP1,OP2,OP3,OP4 operations;
-    class N1,N2,N3,N4,N5 nso;
-    class U1,U2,U3,U4,U5,U6,U7,U8,U9,U10,U11,U12 utilities;
+  style A fill:#0f172a,stroke:#38bdf8,color:#fff
+  style R fill:#14532d,stroke:#22c55e,color:#fff
 ```
 
 ---
 
-## Skills by Category
+## 📚 Skills by Category
 
-### Transport (8)
-| Skill | Purpose |
-|-------|---------|
-| `netmiko-core` | Inventory-driven SSH with Netmiko — per-device results, config_mode per platform, `--check`/`--diff` |
-| `ncclient-restconf` | NETCONF/RESTCONF with transactions — candidate datastore, locks, confirmed commit |
-| `paramiko-ssh` | Raw SSH/SFTP — strict host-key verify, timeouts, command allow-list |
-| `async-network-automation` | High-concurrency async SSH/HTTP — semaphores, bounded queues, cancellation |
-| `scrapli-netmiko-threaded` | Threaded fleet execution — ThreadPoolExecutor, exception isolation |
-| `gnmi-client` | Programmatic gNMI Get/Set/Subscribe — Python + Go, TLS/mTLS, typed values |
-| `gnmi-snmp-telemetry` | gNMI/SNMP collection config — gnmic, snmp_exporter, PromQL alerts |
-| `netconf-automation` | NETCONF patterns — capabilities, filters, edit-config, validated commits |
+### 🔌 Transport · 8
 
-### Parsing & Modeling (6)
 | Skill | Purpose |
-|-------|---------|
-| `ntc-textfsm` | TextFSM templates — version handling, Filldown leak tests, NTC index |
-| `ttp-parsers` | Hierarchical TTP — nested config, matchers, dynamic paths |
-| `cli-regex` | Pure Python regex — named groups, ANSI strip, typed extraction |
-| `pyang-xpath` | YANG schema inspection — tree views, exact XPaths |
-| `yang-model-dev` | Author YANG 1.1 modules — constraints, leafrefs, pyang lint |
-| `network-protocols-as-code` | Vendor-neutral intent → config — L2/L3/BGP/EVPN, multi-vendor |
+|---|---|
+| `netmiko-core` | [Open skill ↗](skills/netmiko-core/SKILL.md) — Inventory-driven SSH, per-device results, and guarded config changes |
+| `ncclient-restconf` | [Open skill ↗](skills/ncclient-restconf/SKILL.md) — NETCONF/RESTCONF transactions and confirmed commits |
+| `paramiko-ssh` | [Open skill ↗](skills/paramiko-ssh/SKILL.md) — Raw SSH/SFTP with strict host-key and timeout controls |
+| `async-network-automation` | [Open skill ↗](skills/async-network-automation/SKILL.md) — Bounded concurrent SSH/HTTP automation |
+| `scrapli-netmiko-threaded` | [Open skill ↗](skills/scrapli-netmiko-threaded/SKILL.md) — Threaded fleet execution with exception isolation |
+| `gnmi-client` | [Open skill ↗](skills/gnmi-client/SKILL.md) — Programmatic gNMI Get/Set/Subscribe |
+| `gnmi-snmp-telemetry` | [Open skill ↗](skills/gnmi-snmp-telemetry/SKILL.md) — gNMI/SNMP collection, normalized metrics, and alerts |
+| `netconf-automation` | [Open skill ↗](skills/netconf-automation/SKILL.md) — NETCONF capabilities, filters, edits, and validated commits |
 
-### Ansible (9)
-| Skill | Purpose |
-|-------|---------|
-| `ansible-role-creation` | Reusable multi-vendor roles — Molecule, argument_specs, platform task split |
-| `ansible-custom-plugins` | Custom Ansible modules, filters, and connection plugins — check mode, ansible-test |
-| `ansible-ee-build` | Pinned execution environments — requirements.yml/txt, bindep.txt |
-| `ansible-vault-hygiene` | Secret management — vault-id per env, no_log boundaries, trufflehog/gitleaks |
-| `ansible-dynamic-inventory` | NetBox/AWS/Azure/Terraform sources — keyed_groups, compose, caching |
-| `ansible-resource-modules` | Declarative network resources — merged/replaced/overridden/deleted |
-| `ansible-linux-networking` | Linux host networking — Netplan/NM, FRR, nftables, WireGuard |
-| `ansible-netcli-playbooks` | Foundational network playbooks — FQCNs, network_cli, backup |
-| `ansible-pre-post-checks` | Change safety wrapper — baseline → change → verify → rollback |
-| `ansible-awx-api` | AWX REST API automation — job template launch, inventory/credential mgmt, job polling |
+### 🧩 Parsing & Modeling · 6
 
-### Terraform (8)
 | Skill | Purpose |
-|-------|---------|
-| `tf-vpc-foundations` | Base VPC/VNet modules — CIDR validation, flow logs |
-| `tf-aws-networking` | AWS VPC, TGW, DX, firewall — multi-AZ, route associations |
-| `tf-azure-gcp-networking` | Azure/GCP hub-spoke, peering — VNet peering, Cloud Router/NAT |
-| `tf-firewall-policies` | Palo/Forti/Check Point/Cloudflare — stable keys, shadow analysis |
-| `tf-module-hardening` | Secure modules — tflint/Trivy/Checkov, pin providers |
-| `tf-state-surgery` | Declarative state migration — moved/import/removed blocks |
-| `tf-aci-sdwan-meraki` | Controller-based — hierarchy, stable for_each, async readiness |
-| `tf-to-ansible-inventory` | TF outputs → Ansible inventory — structured outputs, readiness checks |
+|---|---|
+| `ntc-textfsm` | [Open skill ↗](skills/ntc-textfsm/SKILL.md) — TextFSM templates and NTC index handling |
+| `ttp-parsers` | [Open skill ↗](skills/ttp-parsers/SKILL.md) — Hierarchical TTP parsing |
+| `cli-regex` | [Open skill ↗](skills/cli-regex/SKILL.md) — Typed extraction with named regular expressions |
+| `pyang-xpath` | [Open skill ↗](skills/pyang-xpath/SKILL.md) — YANG inspection and exact XPath design |
+| `yang-model-dev` | [Open skill ↗](skills/yang-model-dev/SKILL.md) — YANG 1.1 module authoring and linting |
+| `network-protocols-as-code` | [Open skill ↗](skills/network-protocols-as-code/SKILL.md) — Vendor-neutral network intent and policy |
 
-### Testing & Validation (8)
-| Skill | Purpose |
-|-------|---------|
-| `containerlab-topologies` | Lab topologies as code — pinned images, startup config validation |
-| `batfish-validation` | Mathematical network analysis — BGP/OSPF/ACL/reachability |
-| `network-testing-framework` | pytest + Containerlab + Batfish — unit/integration/contract |
-| `config-diff-audit` | Config drift detection — normalization, volatile stripping |
-| `config-sanitizer` | Config/log redaction — deterministic placeholders, topology preservation |
-| `network-config-drift-detection` | Scheduled drift detection — collect → normalize → diff → alert → remediate |
-| `forwardnetworks-nqe` | Forward Networks NQE — query modeled network state and preserve snapshot-aware evidence |
-| `tf-opa-policy` | OPA/Conftest policy-as-code for Terraform network resources — deny non-compliant plans before apply |
-| `gh-actions-network-ci` | GitHub Actions CI for network config — lint, dry-run, unit/integration tests, policy gate |
-| `cis-network-compliance` | CIS benchmark compliance scanning — pass/fail findings, remediation commands, drift tracking |
-| `robot-network-test-automation` | Keyword-driven network test automation — SSH/config validation, connectivity checks, CI reports |
-| `networking-concepts` | Foundational networking concepts reference — OSI/TCP-IP, IP addressing, routing, switching, devices, security fundamentals |
+### ⚙️ Ansible · 10
 
-### Observability (4)
 | Skill | Purpose |
-|-------|---------|
-| `network-observability-stack` | Prometheus/Grafana/Loki/Tempo — snmp_exporter, gnmic, PromQL alerts |
-| `network-flow-observability` | NetFlow/IPFIX/sFlow — collector design, sampling, normalized records, traffic analysis |
-| `network-log-observability` | Syslog/event pipelines — RFC parsing, enrichment, search, detections, audit correlation |
-| `network-synthetic-monitoring` | Active probes — ICMP/TCP/DNS/HTTP/TWAMP, distributed measurements, SLOs |
+|---|---|
+| `ansible-role-creation` | [Open skill ↗](skills/ansible-role-creation/SKILL.md) — Reusable multi-vendor roles |
+| `ansible-custom-plugins` | [Open skill ↗](skills/ansible-custom-plugins/SKILL.md) — Modules, filters, and connection plugins |
+| `ansible-ee-build` | [Open skill ↗](skills/ansible-ee-build/SKILL.md) — Pinned execution environments |
+| `ansible-vault-hygiene` | [Open skill ↗](skills/ansible-vault-hygiene/SKILL.md) — Vault IDs, `no_log`, and secret boundaries |
+| `ansible-dynamic-inventory` | [Open skill ↗](skills/ansible-dynamic-inventory/SKILL.md) — NetBox/AWS/Azure/Terraform inventory sources |
+| `ansible-resource-modules` | [Open skill ↗](skills/ansible-resource-modules/SKILL.md) — Declarative network resource modules |
+| `ansible-linux-networking` | [Open skill ↗](skills/ansible-linux-networking/SKILL.md) — Linux networking, FRR, nftables, and WireGuard |
+| `ansible-netcli-playbooks` | [Open skill ↗](skills/ansible-netcli-playbooks/SKILL.md) — Network CLI playbook patterns |
+| `ansible-pre-post-checks` | [Open skill ↗](skills/ansible-pre-post-checks/SKILL.md) — Baseline, change, verify, and rollback wrappers |
+| `ansible-awx-api` | [Open skill ↗](skills/ansible-awx-api/SKILL.md) — AWX job templates, credentials, and polling |
 
-### Operations (4)
-| Skill | Purpose |
-|-------|---------|
-| `gitops-network-automation` | ArgoCD/Flux for network config — Kustomize overlays, pre/post sync hooks |
-| `network-device-onboarding` | Day-0: ZTP, creds, host-keys, verify — idempotent, rollback per stage |
-| `network-change-runbooks` | Auditable change execution — pre-checks, approval gates, rollback, evidence |
-| `asa-config-backup-restore` | Firewall config backup, verify, restore with rollback for Cisco ASA |
+### 🏗️ Terraform · 8
 
-### Cisco NSO (5)
 | Skill | Purpose |
-|-------|---------|
-| `nso-device-onboarding` | NSO device onboarding — authgroups, NED assignment, sync-from |
-| `nso-nano-services` | Reactive, multi-stage NSO services — plans, transitions, and recovery |
-| `nso-python-fastmap` | Python-backed NSO services — FASTMAP callbacks and transactional mapping |
-| `nso-service-package-development` | Cisco NSO service package design, implementation, and validation |
-| `nso-xml-templates` | YANG-backed NSO services using XML templates |
+|---|---|
+| `tf-vpc-foundations` | [Open skill ↗](skills/tf-vpc-foundations/SKILL.md) — Base VPC/VNet modules and CIDR foundations |
+| `tf-aws-networking` | [Open skill ↗](skills/tf-aws-networking/SKILL.md) — AWS VPC, Transit Gateway, DX, and firewall patterns |
+| `tf-azure-gcp-networking` | [Open skill ↗](skills/tf-azure-gcp-networking/SKILL.md) — Azure/GCP hub-and-spoke networking |
+| `tf-firewall-policies` | [Open skill ↗](skills/tf-firewall-policies/SKILL.md) — Firewall policy-as-code across providers |
+| `tf-module-hardening` | [Open skill ↗](skills/tf-module-hardening/SKILL.md) — Secure modules, linting, scanning, and pinned providers |
+| `tf-state-surgery` | [Open skill ↗](skills/tf-state-surgery/SKILL.md) — Declarative state migration and imports |
+| `tf-aci-sdwan-meraki` | [Open skill ↗](skills/tf-aci-sdwan-meraki/SKILL.md) — Controller-based ACI, SD-WAN, and Meraki automation |
+| `tf-to-ansible-inventory` | [Open skill ↗](skills/tf-to-ansible-inventory/SKILL.md) — Terraform outputs to Ansible inventory |
 
-### Utilities (11)
+### 🧪 Testing & Validation · 12
+
 | Skill | Purpose |
-|-------|---------|
-| `ipam-subnetting` | Hierarchical CIDR allocation — VLSM, overlap detection, NetBox/TF seed data |
-| `jinja2-network-templates` | Multi-vendor templates + filters — capability registry, StrictUndefined |
-| `cli-tool-packaging` | Packaged Python CLIs — Typer/Click, Rich, dry-run, JSON output |
-| `network-data-pipelines` | Pandas/Polars + Pydantic — normalization, cardinality control, quarantine |
-| `network-rest-clients` | Typed REST clients — timeouts, retries, pagination, idempotency keys |
-| `netbox-nautobot-api` | NetBox/Nautobot client — GraphQL bulk, pagination, dry-run |
-| `nornir-napalm` | Fleet automation with Nornir — inventory layers, compare/commit/discard |
-| `netconf-restconf-payloads` | XML/JSON payload construction — schema validation, Pydantic models |
-| `pysnmp-automation` | SNMP v1/v2c/v3 async — GET/BULK/SET, traps, MIB resolution |
-| `pyats-genie` | Cisco Genie parsers + AEtest — MetaParser, differential pre/post |
-| `k8s-network-policy` | K8s CNI NetworkPolicy as code — namespace isolation, ingress/egress, deny-by-default, postcheck verification |
-| `vault-network-secrets` | HashiCorp Vault for network credentials — KV v2, AppRole, transit encryption, audit logging |
+|---|---|
+| `containerlab-topologies` | [Open skill ↗](skills/containerlab-topologies/SKILL.md) — Lab topology-as-code |
+| `batfish-validation` | [Open skill ↗](skills/batfish-validation/SKILL.md) — Model-based BGP, ACL, and reachability analysis |
+| `network-testing-framework` | [Open skill ↗](skills/network-testing-framework/SKILL.md) — pytest, labs, integration, and contract tests |
+| `config-diff-audit` | [Open skill ↗](skills/config-diff-audit/SKILL.md) — Normalized configuration diff audits |
+| `config-sanitizer` | [Open skill ↗](skills/config-sanitizer/SKILL.md) — Deterministic config/log redaction |
+| `network-config-drift-detection` | [Open skill ↗](skills/network-config-drift-detection/SKILL.md) — Scheduled drift detection and remediation |
+| `forwardnetworks-nqe` | [Open skill ↗](skills/forwardnetworks-nqe/SKILL.md) — Snapshot-aware Forward Networks queries |
+| `tf-opa-policy` | [Open skill ↗](skills/tf-opa-policy/SKILL.md) — OPA/Conftest policy gates for Terraform |
+| `gh-actions-network-ci` | [Open skill ↗](skills/gh-actions-network-ci/SKILL.md) — GitHub Actions network CI |
+| `cis-network-compliance` | [Open skill ↗](skills/cis-network-compliance/SKILL.md) — CIS network compliance scans |
+| `robot-network-test-automation` | [Open skill ↗](skills/robot-network-test-automation/SKILL.md) — Keyword-driven network tests |
+| `networking-concepts` | [Open skill ↗](skills/networking-concepts/SKILL.md) — Core networking concepts reference |
+
+### 📈 Observability · 4
+
+| Skill | Purpose |
+|---|---|
+| `network-observability-stack` | [Open skill ↗](skills/network-observability-stack/SKILL.md) — Prometheus, Grafana, Loki, Tempo, SNMP, gNMI |
+| `network-flow-observability` | [Open skill ↗](skills/network-flow-observability/SKILL.md) — NetFlow/IPFIX/sFlow collection and traffic analysis |
+| `network-log-observability` | [Open skill ↗](skills/network-log-observability/SKILL.md) — Syslog parsing, enrichment, search, and detections |
+| `network-synthetic-monitoring` | [Open skill ↗](skills/network-synthetic-monitoring/SKILL.md) — Distributed active probes and SLA evidence |
+
+### 🛟 Operations · 4
+
+| Skill | Purpose |
+|---|---|
+| `gitops-network-automation` | [Open skill ↗](skills/gitops-network-automation/SKILL.md) — ArgoCD/Flux GitOps for network configuration |
+| `network-device-onboarding` | [Open skill ↗](skills/network-device-onboarding/SKILL.md) — ZTP and Day-0 device onboarding |
+| `network-change-runbooks` | [Open skill ↗](skills/network-change-runbooks/SKILL.md) — Auditable changes, gates, evidence, and rollback |
+| `asa-config-backup-restore` | [Open skill ↗](skills/asa-config-backup-restore/SKILL.md) — Cisco ASA backup and restore |
+
+### 🧱 Cisco NSO · 5
+
+| Skill | Purpose |
+|---|---|
+| `nso-device-onboarding` | [Open skill ↗](skills/nso-device-onboarding/SKILL.md) — NSO authgroups and device onboarding |
+| `nso-nano-services` | [Open skill ↗](skills/nso-nano-services/SKILL.md) — Reactive Nano services and plans |
+| `nso-python-fastmap` | [Open skill ↗](skills/nso-python-fastmap/SKILL.md) — Python FASTMAP service callbacks |
+| `nso-service-package-development` | [Open skill ↗](skills/nso-service-package-development/SKILL.md) — NSO service package design and validation |
+| `nso-xml-templates` | [Open skill ↗](skills/nso-xml-templates/SKILL.md) — YANG-backed NSO XML template services |
+
+### 🧰 Utilities · 12
+
+| Skill | Purpose |
+|---|---|
+| `ipam-subnetting` | [Open skill ↗](skills/ipam-subnetting/SKILL.md) — CIDR allocation and overlap detection |
+| `jinja2-network-templates` | [Open skill ↗](skills/jinja2-network-templates/SKILL.md) — Multi-vendor Jinja2 templates |
+| `cli-tool-packaging` | [Open skill ↗](skills/cli-tool-packaging/SKILL.md) — Packaged Python CLIs |
+| `network-data-pipelines` | [Open skill ↗](skills/network-data-pipelines/SKILL.md) — Normalization and quarantine for network data |
+| `network-rest-clients` | [Open skill ↗](skills/network-rest-clients/SKILL.md) — Typed REST clients with retries and pagination |
+| `netbox-nautobot-api` | [Open skill ↗](skills/netbox-nautobot-api/SKILL.md) — NetBox/Nautobot GraphQL and REST automation |
+| `nornir-napalm` | [Open skill ↗](skills/nornir-napalm/SKILL.md) — Fleet automation with Nornir and NAPALM |
+| `netconf-restconf-payloads` | [Open skill ↗](skills/netconf-restconf-payloads/SKILL.md) — XML/JSON payload construction |
+| `pysnmp-automation` | [Open skill ↗](skills/pysnmp-automation/SKILL.md) — Async SNMP v1/v2c/v3 and traps |
+| `pyats-genie` | [Open skill ↗](skills/pyats-genie/SKILL.md) — Cisco parsers and automated test cases |
+| `k8s-network-policy` | [Open skill ↗](skills/k8s-network-policy/SKILL.md) — Kubernetes NetworkPolicy as code |
+| `vault-network-secrets` | [Open skill ↗](skills/vault-network-secrets/SKILL.md) — Vault-backed network credentials |
 
 ---
 
-## Skill Structure
+## 🗂️ Skill Anatomy
 
-```
+```text
 skills/<skill-slug>/
-├── SKILL.md              # Required: domain guidance, workflow, examples, validation
-├── scripts/              # Optional: runnable helpers or validators
-└── references/           # Optional: local fixtures, schemas, and supporting material
+├── SKILL.md          # Guidance, guardrails, workflow, examples, validation
+├── scripts/          # Optional runnable helpers or validators
+└── references/       # Optional fixtures, schemas, and supporting material
 ```
 
-Not every skill has an offline validator: some require a live controller, device lab, or vendor-specific environment. Validate the collection's shared skill structure with:
+Live-device, controller, or vendor examples may require additional tools and environments. Run the shared structural validator:
 
 ```bash
 python3 scripts/validate_skills.py
@@ -305,56 +230,47 @@ python3 scripts/validate_skills.py
 
 ---
 
-## Agent Integration
+## 🔌 Agent Integration
 
-| Agent | Project Location | Explicit Use |
-|-------|------------------|--------------|
-| Claude Code | `.claude/skills/<slug>/SKILL.md` | `/skill <slug>` |
+| Agent | Project location | Typical use |
+|---|---|---|
+| Claude Code | `.claude/skills/<slug>/SKILL.md` | `/skill <slug>` or natural prompt reference |
 | GitHub Copilot | `.github/skills` or `.agents/skills` | `/skill <slug>` or natural language |
-| Cursor | Workspace + `@skills/<slug>/SKILL.md` | `@skills/<slug>/SKILL.md` |
-| Continue | Workspace + `.continue/rules` | Project rule or attached file |
-| Local LLM | Any readable directory | Paste SKILL.md or reference path |
+| Cursor | Workspace or `@skills/<slug>/SKILL.md` | Workspace skill or `@` reference |
+| Continue | Workspace `.continue/rules` | Project rule or attached file |
+| Local LLM | Any readable project directory | Paste or reference `SKILL.md` |
+
+The exact skill discovery mechanism depends on the agent runtime. Copying a skill directory and referencing it explicitly works for simple project-local setups.
 
 ---
 
-## Offline Use
+## 📦 Offline Use
 
-Skill documents can be read offline. Running their examples or validating
-deployment behavior may require vendor tools, network devices, controllers,
-or other external services. See
-[references/open-source-local.md](references/open-source-local.md) for
-recommended layout, dependency tiers, and quality gates.
+Skill documents can be read offline. Examples and deployment checks may require vendor tools, labs, controllers, credentials, or external services.
+
+See [references/open-source-local.md](references/open-source-local.md) for the recommended layout, dependency tiers, and quality gates.
 
 ---
 
-## Contributing
+## 🤝 Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidance on adding or updating
-skills, citing technical claims, validating changes, and submitting pull
-requests.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for adding or updating skills, citing technical claims, validation, and pull requests.
+
+Before submitting:
+
+```bash
+python3 scripts/validate_skills.py
+git diff --check
+```
 
 ---
 
-## License
+## 📄 License
 
 MIT. Vendor names and product marks remain property of their respective owners.
 
-## 📦 Repository Topics
+<div align="center">
 
-Common topics for this repository:
-- `network-automation`
-- `infra-automation`
-- `ansible`
-- `terraform`
-- `robot-framework`
-- `textfsm`
-- `vault`
-- `cisco`
-- `network-programmability`
-- `network-operations`
-- `infrastructure-as-code`
-- `devops`
+**Built for safer, clearer, more repeatable network automation.**
 
----
-
-*Feel free to add this repository to your interests to receive updates!*
+</div>
