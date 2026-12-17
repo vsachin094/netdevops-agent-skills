@@ -7,20 +7,20 @@ compatibility: gnmic or Telegraf; OpenConfig gNMI; Prometheus; snmp_exporter; Gr
 
 # gNMI/SNMP Telemetry (Intermediate)
 
-Design telemetry as an observable contract: metric name, labels, units, sampling/event semantics, retention, cardinality, and alert threshold must be intentional.
+Before building dashboards or alerts, settle what each metric means: source protocol, units, labels, timestamp, update mode, and whether missing data is possible. gNMI and SNMP collections have different update and counter semantics, so do not normalize them by metric name alone.
 
 ## Core Engineering Capabilities
 
 - Configure OpenConfig gNMI `SAMPLE` and `ON_CHANGE` subscriptions and normalize paths into metrics.
 - Generate `snmp_exporter` generator config for 64-bit interface counters, PromQL alert rules, recording rules, and Grafana dashboard JSON.
 
-## Strict Engineering Guardrails (Anti-Hallucination & Best Practices)
+## Strict Engineering Guardrails
 
 - Prefer `ifHCInOctets`/`ifHCOutOctets` and calculate utilization with `rate()` over a window; account for interface speed and counter resets.
 - Keep labels bounded: never use raw descriptions, user IDs, or unbounded route/prefix values as labels.
 - Use OpenConfig paths and declare encoding, mode, sample interval, and authentication/TLS. Do not assume vendor path support.
 - Design alert `for` duration, severity, runbook, and inhibition to avoid paging on scrape gaps or one transient sample.
-- Keep SNMP communities and certificates externalized.
+- Keep SNMP communities and certificates outside source-controlled exporter configuration.
 
 ## Step-by-Step Agent Execution Workflow
 

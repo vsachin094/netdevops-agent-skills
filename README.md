@@ -4,6 +4,7 @@
 
 **Production-minded AI skills for transport, automation, validation, observability, operations, and Cisco NSO.**
 
+[![Skills](https://img.shields.io/badge/skills-69-2563eb?style=for-the-badge)](#skills-by-category)
 [![Stars](https://img.shields.io/github/stars/vsachin094/netdevops-agent-skills?style=for-the-badge)](https://github.com/vsachin094/netdevops-agent-skills/stargazers)
 [![License: MIT](https://img.shields.io/github/license/vsachin094/netdevops-agent-skills?style=for-the-badge)](LICENSE)
 [![Forks](https://img.shields.io/github/forks/vsachin094/netdevops-agent-skills?style=for-the-badge)](https://github.com/vsachin094/netdevops-agent-skills/forks)

@@ -7,7 +7,7 @@ compatibility: Python 3.10+ standard library; pytest optional; raw command outpu
 
 # CLI Regex (Basic)
 
-Build a small parser that is explicit about the input dialect, output schema, and failure behavior. Regular expressions are appropriate for stable, bounded output formats; they are not a substitute for a stateful parser when the input contains nested configuration, arbitrary wrapping, or significant context across lines.
+Regex parsers work best on one command's stable, bounded text format. Start by writing down the lines and columns the parser is meant to handle, the output schema, and what happens when a record is incomplete or not recognized.
 
 ## Core Engineering Capabilities
 
@@ -18,7 +18,7 @@ Build a small parser that is explicit about the input dialect, output schema, an
 - Return stable dictionaries or JSON records with documented missing-value semantics, units, and normalization rules.
 - Supply positive, negative, boundary, and regression fixtures and expose unmatched lines rather than silently dropping data.
 
-## Strict Engineering Guardrails (Anti-Hallucination & Best Practices)
+## Strict Engineering Guardrails
 
 1. **Use raw Python patterns.** Write regex literals as raw strings (`r"..."`) so Python string escaping does not corrupt regex escapes.
 2. **Name every extracted field.** Use named groups for data consumed by the application. Use non-capturing groups `(?:...)` for structural grouping. Do not build production output around numeric group positions.

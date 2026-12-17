@@ -7,7 +7,7 @@ compatibility: Python 3.10+; textfsm 1.1+; optional ntc-templates 2.4+, Netmiko 
 
 # NTC TextFSM (Intermediate)
 
-Use TextFSM as an explicit line-oriented state machine. A template is a contract between one command's raw output and a tabular record schema; it is not a generic parser that should be stretched across unrelated vendors or commands.
+A TextFSM template is a small state machine for one command and output format. Treat it as a parser contract: fields, states, headers, continuation lines, and EOF behavior should all be visible and tested.
 
 ## Core Engineering Capabilities
 
@@ -18,7 +18,7 @@ Use TextFSM as an explicit line-oriented state machine. A template is a contract
 - Detect malformed templates, missing required values, duplicate records, and state-machine loops before deployment.
 - Handle vendor version drift: template per OS major version when output structure changes (e.g., IOS 15.x vs 17.x, NX-OS 7.x vs 9.x).
 
-## Strict Engineering Guardrails (Anti-Hallucination & Best Practices)
+## Strict Engineering Guardrails
 
 - **Put all `Value` definitions before states and define `Start`**; use the exact syntax supported by the installed TextFSM version.
 - **Use uppercase capture names in NTC-style templates** and lowercase output keys in expected dictionaries, matching the project conventions.

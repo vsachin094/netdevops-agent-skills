@@ -1,69 +1,73 @@
 ---
 name: network-synthetic-monitoring
-description: "Design active network and application synthetic monitoring using ICMP, TCP/HTTP/DNS probes, TWAMP/UDP echo, and agent-based service checks. Use this skill when availability, latency, jitter, packet loss, or path quality need measurable SLA evidence."
+description: "Design active network and application probes with ICMP, TCP, DNS, HTTP/TLS, TWAMP, and agent-based checks. Use this skill when reachability, latency, loss, jitter, or application response needs repeatable SLA evidence."
 license: MIT
-compatibility: Ping/ICMP, TCP/HTTP/DNS clients, TWAMP/UDP echo when supported, SmokePing, PingPlotter, ThousandEyes-style SaaS or open-source agents, Prometheus Blackbox Exporter
+compatibility: Ping/ICMP, TCP/HTTP/DNS clients, TWAMP/UDP echo when supported, SmokePing, PingPlotter, SaaS or open-source agents, Prometheus Blackbox Exporter
 ---
 
 # Network Synthetic Monitoring (Advanced)
 
-Synthetic checks measure the probe path and location, not every device or application path. Define probe geometry, schedule, success criteria, and failure correlation explicitly.
+Synthetic monitoring tests a probe's route and location. It does not test every user path or every application dependency. Define the probe placement and success criteria so the result is meaningful.
 
 ## Core Engineering Capabilities
 
-- Place distributed probes for user, branch, hub, cloud, and service perspectives.
-- Configure ICMP, TCP, DNS, HTTP/TLS, and supported TWAMP/UDP echo checks.
-- Record latency, jitter, loss, DNS response, TLS, status, and availability evidence.
-- Correlate synthetic failures with routes, interface counters, flow, and logs.
-- Define SLOs and alerts that distinguish a probe outage from service or path degradation.
+- Place probes for branch, hub, cloud, service, and user-perspective coverage.
+- Configure reachability, TCP, DNS, HTTP/TLS, and supported TWAMP/UDP echo checks.
+- Record latency, jitter, loss, DNS/TLS response, status, and availability.
+- Distinguish service failure from probe, agent, DNS, routing, or collector failure.
+- Correlate synthetic results with route state, interface counters, flow, and logs.
+- Translate success criteria into an SLO and alert policy.
 
 ## Architecture & Technical Design Patterns
 
-**Test layers:** reachability -> transport -> DNS -> application -> TLS/content.
+Model checks in layers:
 
-- Run from independent probe locations and record probe identity and egress path.
-- Separate schedule, timeout, retries, and hysteresis; retries are not independent observations.
-- Use RFC 2544-like controlled tests only in maintenance or isolated paths; do not disrupt production.
-- Store probe metadata and targets outside metric labels if cardinality or privacy is a concern.
-- Link probe failures to a runbook and corroborating data.
+```text
+reachability -> transport -> DNS -> application -> TLS/content
+```
+
+Run from independent locations and retain probe identity and egress context. A scheduled check, timeout, retry, and alert hysteresis are separate settings; retries should not be counted as additional independent observations.
+
+Packet or throughput tests that can affect capacity should be run only in a change window or isolated test path. An RFC 2544-style test is useful for a controlled testbed or maintenance event, not as a normal continuous production check.
 
 ## Strict Engineering Guardrails (Anti-Hallucination & Best Practices)
 
-- ICMP may be filtered or de-prioritized and is not proof of application availability.
-- HTTP success can mask degraded dependencies unless critical assertions are included.
-- Agent clocks and schedule skew affect latency and availability calculations.
-- Vendor and SaaS probe claims require documented methodology and retention.
-- An SLA percentage needs a defined observation window, target population, and success definition.
+- ICMP can be filtered or treated differently from user traffic. It is reachability evidence, not application availability proof.
+- An HTTP 2xx response does not prove that authentication, downstream APIs, or critical content work.
+- Agent clocks and scheduling affect latency and availability calculations.
+- For SaaS probes, verify measurement methodology and retention before citing vendor data in an internal SLA.
+- An SLA needs an observation window, target population, and explicit success rule. "99.9%" by itself is not enough.
 
 ## Step-by-Step Agent Execution Workflow
 
 ### Phase 1 (Intake & Scope)
 
-Identify services and target populations, probe locations, measurement interval, success criteria, SLOs, change windows, and privacy constraints.
+List the services and target populations, probe locations, check types, schedule and timeout, success assertions, SLO, change windows, and privacy requirements.
 
 ### Phase 2 (Implementation)
 
-1. Deploy or register probes with secure target and credential handling.
-2. Configure layered checks and expected DNS/TLS/application responses.
-3. Normalize measurements and create path, service, and probe-health dashboards.
-4. Build alerts with independent corroboration and runbook links.
+1. Deploy or register probes and limit credentials/targets to the minimum needed.
+2. Configure layered checks and expected DNS, TLS, status, and content behavior.
+3. Record probe, target, egress, and collector health separately.
+4. Build path/service views and distinguish probe outage from target outage.
+5. Add alerts and runbooks with corroborating evidence.
 
 ### Phase 3 (Verification)
 
-Perform positive and negative tests, loss/jitter scenarios, DNS/TLS failure, and probe outage. Verify target results are not inferred from an unavailable collector.
+Test success and negative cases: timeout, DNS failure, TLS failure, wrong HTTP content, probe loss, and collector outage. Verify that target failure is not inferred when the collector or probe cannot report.
 
 ## Production Code / Template Example
 
 ### Input / Requirement
 
-Provide probe locations, targets, test types, schedule/timeouts, success assertions, SLOs, and alert policy.
+Probe locations, targets, check types, schedule/timeouts, success assertions, SLO, alert policy, and target credential handling.
 
 ### Output / Generated Code
 
-Return probe configuration, check assertions, dashboard queries, alert rules, and evidence collection procedures.
+Probe configuration, assertions, dashboards/queries, alert rules, and evidence collection steps.
 
 ```yaml
-# Prometheus Blackbox Exporter module concept
+# Prometheus Blackbox Exporter module: adapt module and output syntax
 modules:
   http_2xx_tls:
     prober: http
@@ -83,10 +87,11 @@ jitter_ms | loss_pct | dns_ms | tls_valid | timestamp
 
 ## Validation, Linting & Testing Commands
 
-- Verify Blackbox Exporter/modules and alert rules with the collector's available lint/test tooling.
+- Validate Blackbox Exporter modules and alert rules with the installed tooling.
 - Test success, timeout, DNS failure, TLS failure, and HTTP content mismatch.
-- Compare synthetic loss/latency with packet or flow evidence and distinguish probe and collector failures.
-- Run the repository validator: `python3 scripts/validate_skills.py`.
+- Compare synthetic loss/latency with packet or flow evidence where available.
+- Check for probe, schedule, and collector failures separately.
+- Run `python3 scripts/validate_skills.py`.
 
 ## Related Skills
 

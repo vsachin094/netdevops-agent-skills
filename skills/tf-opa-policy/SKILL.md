@@ -7,7 +7,7 @@ compatibility: Terraform 1.3+; OPA 0.50+ or Conftest; terraform plan -json outpu
 
 # Terraform OPA Policy (Intermediate)
 
-Block non-compliant Terraform network changes before apply using OPA/Conftest Rego policies over `terraform plan -json`.
+OPA and Conftest are useful where there is a small set of policies the team can explain and maintain. Evaluate Terraform plan JSON, report the offending resource and rule clearly, and keep environment exceptions visible rather than burying them in policy.
 
 ## Core Engineering Capabilities
 
@@ -38,7 +38,7 @@ terraform plan -json
 
 Separate policy data (allowed CIDRs, required tags, approved ports) from policy logic (Rego) so data changes don't require Rego edits. Keep one policy file per concern (e.g., `security_group.rego`, `subnet.rego`, `vpc.rego`) for reviewability. Return structured decisions (`{resource, rule, message, severity}`) rather than booleans only.
 
-## Strict Engineering Guardrails (Anti-Hallucination & Best Practices)
+## Strict Engineering Guardrails
 
 - Treat OPA as a gate, not a substitute for provider validation: a plan can pass OPA and still fail `terraform apply` due to provider limits, quotas, or dependencies.
 - Do not hardcode cloud account IDs, VPC IDs, CIDRs, or approved ports as universal constants; parameterize via policy data and document values as deployment-specific examples.

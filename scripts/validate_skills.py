@@ -11,10 +11,13 @@ from urllib.parse import unquote, urlsplit
 REQUIRED_SECTIONS = (
     "## Core Engineering Capabilities",
     "## Architecture & Technical Design Patterns",
-    "## Strict Engineering Guardrails (Anti-Hallucination & Best Practices)",
     "## Step-by-Step Agent Execution Workflow",
     "## Production Code / Template Example",
     "## Validation, Linting & Testing Commands",
+)
+GUARDRAIL_SECTIONS = (
+    "## Strict Engineering Guardrails (Anti-Hallucination & Best Practices)",
+    "## Strict Engineering Guardrails",
 )
 ALLOWED_KEYS = {"name", "description", "license", "compatibility"}
 TIERS = {"Basic", "Intermediate", "Advanced", "Expert"}
@@ -77,6 +80,8 @@ def validate_file(path: Path) -> list[str]:
     for section in REQUIRED_SECTIONS:
         if section not in text:
             errors.append(f"missing section: {section}")
+    if not any(section in text for section in GUARDRAIL_SECTIONS):
+        errors.append("missing section: strict engineering guardrails")
     # Accept both old and new workflow phase names
     old_phases = (
         "### Phase 1 (Ingestion & Validation)",

@@ -7,7 +7,7 @@ compatibility: Cisco NSO 5.x or 6.x with compatible NED packages; YANG; Python c
 
 # NSO Service Package Development (Advanced)
 
-Build NSO service packages as versioned, testable units that model intent, render or compute device changes, and preserve NSO transaction and FASTMAP behavior.
+An NSO service package should make intent, device mapping, lifecycle behavior, and supported releases clear. Keep the package small enough to test and avoid hiding vendor/NED differences in callbacks or templates.
 
 ## Core Engineering Capabilities
 
@@ -25,16 +25,16 @@ Build NSO service packages as versioned, testable units that model intent, rende
 - **Keep mapping transactional:** Apply service changes through NSO's service mapping mechanisms so redeploy, rollback, and removal remain coherent.
 - **Design lifecycle behavior:** Specify create, update, redeploy, and delete outcomes before implementing the mapping.
 
-## Strict Engineering Guardrails (Anti-Hallucination & Best Practices)
+## Strict Engineering Guardrails
 
-- Confirm the NSO release, package skeleton, YANG modules, and NED versions in the target environment. Do not assume callback signatures or package metadata are identical across releases.
-- Never place credentials, private keys, or customer configuration in examples, source control, templates, or logs.
-- Do not write directly to devices or make out-of-band state changes from a FASTMAP callback. Use supported NSO service mappings and transaction APIs.
-- Validate service input and device references before applying changes. Avoid silent defaults that hide invalid or missing intent.
-- Ensure keys, generated names, and resource allocations are deterministic and safe to repeat during redeploy.
-- Test deletion and rollback as first-class lifecycle paths; a successful create alone does not prove a service is reversible.
-- Review native device diffs from a dry-run before committing changes in an operational environment.
-- Do not claim that a package has built, loaded, or deployed successfully without running it in a compatible NSO environment.
+- Check the NSO release, package skeleton, YANG modules, and NED versions used in the target environment. Callback signatures and package metadata differ across releases.
+- Keep credentials and private keys out of examples, source control, templates, and logs.
+- FASTMAP callbacks should map service state through NSO. Direct device writes and out-of-band changes make redeploy and rollback much harder to reason about.
+- Validate service input and device references before applying changes. Silent defaults can turn a bad request into a valid-looking mapping.
+- Keep keys, generated names, and allocations deterministic so redeploy does not create a second set of resources.
+- Test delete and rollback, not just create. A package that creates correctly is not necessarily reversible.
+- Review native device diffs from dry-run before operational commit.
+- Report load/build/deploy results only after a compatible NSO environment has exercised them.
 
 ## Step-by-Step Agent Execution Workflow
 

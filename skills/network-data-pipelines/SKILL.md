@@ -7,9 +7,7 @@ compatibility: Python 3.10+; Pandas or Polars; Pydantic 2; JSON/CSV/Parquet inpu
 
 # Network Data Pipelines (Advanced)
 
-Treat device data as an untrusted, versioned input contract. Validate at the
-boundary, normalize identifiers before joining, and make dropped or ambiguous
-records visible in the report.
+Device exports are not clean relational tables. Vendors name interfaces, addresses, timestamps, and states differently, and collection tools can silently omit or mislabel fields. Validate the source and normalization steps before joining or reporting on it.
 
 ## Core Engineering Capabilities
 
@@ -20,7 +18,7 @@ records visible in the report.
 - Join large datasets with Pandas or Polars and emit compliance exceptions,
   lineage metadata, and machine-readable reports.
 
-## Strict Engineering Guardrails (Anti-Hallucination & Best Practices)
+## Strict Engineering Guardrails
 
 - Validate every source schema before transformation; reject or quarantine
   malformed rows rather than coercing them to null silently.

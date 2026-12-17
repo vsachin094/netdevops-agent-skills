@@ -7,7 +7,7 @@ compatibility: Python and Netmiko versions supported by the selected dependency 
 
 # Netmiko Core (Intermediate)
 
-Write a fleet-capable runner that is safe to review, easy to remove, and produces auditable evidence. Netmiko is the transport layer; this skill adds inventory, concurrency control, structured results, and change safety.
+Netmiko is usually the easy part. The runner around it needs to handle inventory, credentials, platform differences, partial failures, and operator review without turning a small SSH script into an unreliable fleet service.
 
 ## Core Engineering Capabilities
 
@@ -21,17 +21,17 @@ Write a fleet-capable runner that is safe to review, easy to remove, and produce
 - Concurrency control: `--workers N` with bounded semaphore, per-device timeout, global timeout.
 - Structured logging: JSON Lines to stdout, human-readable with Rich to stderr.
 
-## Strict Engineering Guardrails (Anti-Hallucination & Best Practices)
+## Strict Engineering Guardrails
 
-- **Never hardcode passwords, tokens, enable secrets, or private keys.** Read from env vars (`NETOPS_PASSWORD`, `NETOPS_ENABLE`), vaulted YAML, or `getpass` with TTY check.
-- **Use `with ConnectHandler(**device) as conn:`** so sessions close on every path including exceptions.
-- **Keep `send_command()` for operational reads and `send_config_set()` for intended changes.** Never pass untrusted input directly into a config command list.
-- **Set all timeouts deliberately:** choose connection, authentication, and command read timeouts to match device response behavior and the operation's deadline. Values in snippets are examples, not universal recommendations. A timeout is a device result, not an automatic retry trigger.
-- **Derive `expect_string` from `conn.base_prompt`** — never hardcode `>` or `#`. Pagination and vendor prompts vary.
-- **Make changes opt-in:** default `--check`, require `--apply` to mutate. Show rendered command set in `--check` mode.
-- **Record per-device result schema:** `{device, host, status, started, finished, duration_ms, commands, output, diff, error_class, error_message}`. Exit code: 0=all ok, 1=usage, 2=partial failure, 3=all failed, 130=SIGINT.
-- **Do not parse output with positional string splits.** Use TextFSM/Genie/TTP or structured APIs. Preserve raw output only under approved retention.
-- **Handle `config_mode` differences explicitly.** Netmiko's `config_mode()` works for most but Junos/SR Linux need custom sequences.
+- Do not put passwords or enable secrets in inventory or source control. Use environment variables, a vault, or an interactive credential prompt with a TTY check.
+- Wrap `ConnectHandler` in a context manager or otherwise guarantee cleanup when a read, exception, or interrupt occurs.
+- Use `send_command()` for reads and `send_config_set()` for configuration. Build command lists from validated data, not arbitrary untrusted text.
+- Choose connection, authentication, and read timeouts from device behavior and the job deadline. Timeout values in examples are starting points, not recommendations for every platform. A timeout is a device result; do not turn it into an automatic blind retry.
+- Derive prompt expectations from `base_prompt` where possible. Vendor prompts and pagination modes are not all the same.
+- Keep check/diff behavior separate from apply. Requiring `--apply` for writes is safer than making mutation the default.
+- Return a useful per-device record: identity, status, timestamps/duration, commands, output, diff, and exception type/message. Keep exit codes for usage, partial failure, total failure, and interruption consistent.
+- Parse operational output with TextFSM/Genie/TTP or a structured API when available. Positional string splits tend to fail after a software or formatting change.
+- Test `config_mode()` assumptions. Junos and SR Linux, in particular, often need platform-specific sequences rather than a generic terminal mode block.
 
 ## Step-by-Step Agent Execution Workflow
 

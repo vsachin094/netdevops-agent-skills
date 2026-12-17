@@ -7,7 +7,7 @@ compatibility: Ansible Core and Linux networking stack versions supported by the
 
 # Ansible Linux Networking (Intermediate)
 
-Treat a Linux network change as a potential loss-of-access event. Render and validate configuration before restart, retain a recovery path, and never assume the control interface is unaffected by a route or firewall change.
+Changing Linux networking can disconnect the operator, not just the application. Before touching addresses, routes, bonds, or firewall policy, find out which interface carries Ansible/SSH and make sure the change has a tested rollback path.
 
 ## Core Engineering Capabilities
 
@@ -16,16 +16,16 @@ Treat a Linux network change as a potential loss-of-access event. Render and val
 - Model management-interface protection: detect active SSH path, validate post-change reachability, enforce timed rollback on failure.
 - Produce idempotent roles with check-mode support, molecule scenarios, and CI-validated test matrices across Ubuntu, Debian, RHEL/Fedora.
 
-## Strict Engineering Guardrails (Anti-Hallucination & Best Practices)
+## Strict Engineering Guardrails
 
-- **Detect the active SSH management path before changing addresses, routes, firewall rules, or bond membership.** Run `ip route get <ansible_host>` and `ss -tnp state established '( sport = :ssh or dport = :ssh )'` to identify the interface and next-hop carrying the control session. Fail the play if the target change touches that path without an explicit override.
-- **Validate syntax and semantics before restarting networking, FRR, or firewall services.** Use handlers only after a changed and valid configuration. Never restart a service on a "check" pass.
-- **Use distribution-specific task files.** Do not assume NetworkManager, systemd-networkd, or Netplan is installed. Detect with `ansible_facts.services` or `which` and include the correct backend tasks.
-- **Keep nftables default-deny policy explicit** with an established/related and management allow-list. Never flush a live firewall without a tested rollback rule set.
-- **Make WireGuard keys external and permissions restrictive** (`mode: "0600"`, owned by root). Generate keys in CI or a key ceremony, not in the role.
-- **FRR config must pass `vtysh -C` before reload.** A syntax error in `frr.conf` leaves the daemon running with stale config — not a safe state.
-- **Netplan `try` is not a substitute for pre-validation.** Its confirmation and rollback behavior depends on the installed Netplan release and configured timeout. Consult that release's documentation, validate with `netplan generate` first, and use a timeout appropriate to the recovery path.
-- **Bond/VLAN changes require parent interface validation.** Verify the intended parent/link exists and is up before creating the VLAN or bond slave. Select link-monitoring and LACP timers from the failure-detection objective and verify compatibility with the peer and platform documentation; do not treat a timer value as a universal failover guarantee.
+- Identify the active SSH path before changing addresses, routes, firewall rules, or bond membership. `ip route get <ansible_host>` and an established SSH socket check can show the interface and next-hop. Fail if the change may affect that path unless the run has an explicit recovery plan.
+- Validate syntax and configuration before restarting networking, FRR, or the firewall. Handlers should run only after a real change has passed its platform check.
+- Do not assume Netplan, NetworkManager, or systemd-networkd is installed. Detect the backend and keep distribution/backend task paths separate.
+- Keep nftables default-deny rules and rollback rules explicit. A live flush is not a safe "first test" operation.
+- Keep WireGuard private keys out of the role and source data. Restrict key files to root and the intended mode.
+- Run `vtysh -C` or the supported FRR syntax check before reload. A daemon with stale configuration is not the result a change should leave behind.
+- Treat Netplan `try` and `netplan generate` as separate checks. Confirmation and rollback behavior depends on the installed release and timeout.
+- Check parent links before creating VLANs or bonds. Choose link monitoring and LACP timers from the failure-detection requirement and peer/platform support, not from a copied example.
 
 ## Step-by-Step Agent Execution Workflow
 

@@ -7,7 +7,7 @@ compatibility: Python and pytest versions supported by the selected test depende
 
 # Network Testing Framework (Advanced)
 
-Treat network tests as first-class code: versioned, reviewed, and run in CI. Separate unit tests (mocked), integration tests (lab), and contract tests (schema/behavior).
+Network tests are easiest to trust when each test has a clear job: fast parser/renderer checks, lab behavior checks, or schema and API contract checks. Put them in that order and do not describe a mocked unit test as evidence that a live change works.
 
 ## Core Engineering Capabilities
 
@@ -17,14 +17,14 @@ Treat network tests as first-class code: versioned, reviewed, and run in CI. Sep
 - Use pyATS/Genie for differential pre/post state validation in maintenance windows.
 - Generate JUnit XML and structured JSON reports for CI dashboards.
 
-## Strict Engineering Guardrails (Anti-Hallucination & Best Practices)
+## Strict Engineering Guardrails
 
-- Never use production devices in CI; all tests run against lab or mocked fixtures.
-- Pin container image digests in topology; never use `latest` tags.
-- Isolate test state: each test gets a fresh topology or uses transactional rollback.
-- Fail fast on parse warnings in Batfish; a parser warning affecting a query is a test failure.
-- Mock external dependencies (DNS, NTP, AAA) in unit tests; use testcontainers for databases.
-- Categorize tests with pytest markers: `unit`, `integration`, `contract`, `slow`, `requires_lab`.
+- Keep production devices out of CI. Lab and mocked fixtures should be explicit.
+- Pin topology image digests. `latest` tags make failures and reproducibility harder to reason about.
+- Give tests isolated state or a transactional cleanup path.
+- Treat a Batfish parse warning that affects a test query as a failure, not a footnote.
+- Mock external dependencies such as DNS, NTP, and AAA for unit tests. Use controlled services for integration dependencies.
+- Mark tests with `unit`, `integration`, `contract`, `slow`, and `requires_lab` so CI jobs select the intended set.
 
 ## Step-by-Step Agent Execution Workflow
 

@@ -7,20 +7,20 @@ compatibility: Batfish service; pybatfish; sanitized vendor configs and suppleme
 
 # Batfish Validation (Expert)
 
-Use a reference snapshot and a candidate snapshot to prove intended behavior and detect unintended reachability. Batfish results are only as trustworthy as the parsed configurations, topology, vendor support, and supplemental data.
+The useful Batfish workflow starts with a reference snapshot and a candidate snapshot, then asks narrowly defined questions about routing, reachability, ACL behavior, and policy differences. A Batfish answer is evidence for the parsed model, not proof that live traffic will behave the same way.
 
 ## Core Engineering Capabilities
 
 - Upload snapshots and query BGP sessions, routes, forwarding, ACLs, defined structures, reachability, loops, and differential behavior.
 - Assert zero undefined/unused references, compatible BGP sessions, expected reachability, no forwarding loops, and approved policy deltas.
 
-## Strict Engineering Guardrails (Anti-Hallucination & Best Practices)
+## Strict Engineering Guardrails
 
-- Validate snapshot parsing and device/vendor coverage before interpreting a query result; fail on parse warnings that affect the claim.
-- Compare candidate to a known-good reference and encode expected changes as assertions. Do not accept "no answer" as proof of safety.
-- Keep configs sanitized and supplemental topology/ISP/BGP data versioned with the snapshot.
-- Scope reachability by source, destination, protocol, ports, VRF, and ingress interface; broad queries can hide policy mistakes.
-- Record Batfish version, snapshot IDs, query parameters, and evidence with the change review.
+- Check parse status and vendor coverage before interpreting a query. A parse warning that affects interfaces, routes, ACLs, or topology should fail or be called out explicitly.
+- Compare the candidate with a known-good reference and encode intended changes as assertions. Empty answer tables are not automatically a pass.
+- Keep sanitized configs and supplemental topology, ISP, and BGP data in the same reviewed snapshot set.
+- Scope reachability checks by source, destination, protocol, ports, VRF, and where relevant ingress interface. Broad queries can hide the wrong outcome.
+- Include the Batfish version, snapshot IDs, query parameters, and answer tables in change evidence.
 
 ## Step-by-Step Agent Execution Workflow
 

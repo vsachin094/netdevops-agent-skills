@@ -7,9 +7,7 @@ compatibility: Python 3.10+; requests or httpx; tenacity optional; Pydantic opti
 
 # Network REST Clients (Intermediate)
 
-Build an API client around the target platform's documented contract, not a
-collection of ad-hoc HTTP calls. The client should make safe behavior the
-default and expose provider-specific differences at a clear boundary.
+Start with the controller's API contract and the operations this client actually needs. A few typed, well-tested methods are usually better than a broad wrapper that guesses provider behavior or silently normalizes incompatible responses.
 
 ## Core Engineering Capabilities
 
@@ -20,10 +18,9 @@ default and expose provider-specific differences at a clear boundary.
 - Normalize HTTP errors into actionable exceptions while preserving request ID,
   status, endpoint, and redacted response context.
 
-## Strict Engineering Guardrails (Anti-Hallucination & Best Practices)
+## Strict Engineering Guardrails
 
-- Set explicit connect and read timeouts on every request; never use an
-  infinite default timeout.
+- Set connect and read timeouts on every request. Do not rely on library defaults or an infinite timeout.
 - Retry only transient failures such as 429, 502, 503, and 504, with bounded
   exponential backoff and jitter. Respect `Retry-After` when present.
 - Never retry non-idempotent POST/PATCH operations without an idempotency key

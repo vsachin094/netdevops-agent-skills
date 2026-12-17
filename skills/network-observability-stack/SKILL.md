@@ -7,7 +7,7 @@ compatibility: Compatible Prometheus, Grafana, Loki, Tempo, Alertmanager, snmp_e
 
 # Network Observability Stack (Advanced)
 
-Treat observability as a platform, not a collection of tools. Standardize labels, control cardinality, define SLOs, and integrate alerts with runbooks.
+An observability deployment needs an agreed data model and operating process, not just Prometheus, Loki, and Grafana instances. Decide what is collected, how it is labeled, who owns alerts, and how operators get from a signal to a runbook.
 
 ## Core Engineering Capabilities
 
@@ -19,16 +19,16 @@ Treat observability as a platform, not a collection of tools. Standardize labels
 - Build Grafana dashboards with templated variables (site, device, interface) and provisioned datasources.
 - Define PromQL alert rules with `for` duration, severity, runbook URLs, and inhibition rules.
 
-## Strict Engineering Guardrails (Anti-Hallucination & Best Practices)
+## Strict Engineering Guardrails
 
-- Control label cardinality: never use raw descriptions, user IDs, or unbounded route prefixes as labels.
-- Use 64-bit counters (`ifHCInOctets`/`ifHCOutOctets`) and calculate utilization with `rate()` over a window selected for the scrape interval and alerting objective; any sample window is illustrative, not universal.
-- Account for interface speed and counter resets. Preserve and flag calculated utilization above 100% rather than silently clamping it; investigate counter, speed, and measurement assumptions.
-- Choose alert `for` duration based on the signal, scrape/evaluation cadence, and response objective. Do not treat a fixed duration as a universal threshold.
-- Include runbook URLs and inhibition rules in every alert; group related alerts.
-- Keep SNMP communities, gNMI tokens, and TLS certs in secrets; never in config maps.
-- Use recording rules for expensive queries (e.g., `instance:interface_utilization:ratio`).
-- Set metrics, logs, and trace retention from query needs, storage capacity, privacy requirements, and organizational policy. Treat retention examples as deployment decisions, not product or standards defaults.
+- Keep metric labels bounded. Interface descriptions, user IDs, route prefixes, and free-form values can create an expensive or unstable series set.
+- Prefer 64-bit interface counters and calculate utilization over a window appropriate to scrape cadence and the alert objective. The window used in examples is not a product default.
+- Account for configured/actual interface speed and counter resets. Investigate utilization above 100%; do not silently clamp it and leave the measurement assumption hidden.
+- Set alert `for` durations from scrape/evaluation cadence and operator response needs, not a copied number.
+- Add runbook links and reasonable inhibition/grouping to alerts. An alert without a response path tends to become ignored.
+- Keep SNMP communities, gNMI credentials, and certificates in a secret store, not ConfigMaps or source control.
+- Use recording rules for expensive or frequently reused calculations.
+- Set retention from query needs, storage, privacy, and policy. Examples in this skill are deployment choices, not standards or vendor defaults.
 
 ## Step-by-Step Agent Execution Workflow
 

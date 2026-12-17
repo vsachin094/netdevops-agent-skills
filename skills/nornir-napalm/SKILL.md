@@ -7,9 +7,10 @@ compatibility: Python 3.10+; Nornir; NAPALM; nornir_napalm or nornir_netmiko; Ji
 
 # Nornir/NAPALM (Advanced)
 
-Separate inventory, intent, transport, tasks, and reporting. Nornir provides
-execution and aggregation; NAPALM provides a vendor-neutral interface where
-the platform actually supports the getter or config operation.
+Nornir is useful for organizing fleet jobs, but it does not make every NAPALM
+operation vendor-neutral. Keep inventory, intent, transport, tasks, and reporting
+separate, and verify that each platform supports the getter or configuration
+workflow used by the job.
 
 ## Core Engineering Capabilities
 
@@ -20,7 +21,7 @@ the platform actually supports the getter or config operation.
 - Compose Nornir processors, filters, retries, and structured reporting for
   controlled fleet operations.
 
-## Strict Engineering Guardrails (Anti-Hallucination & Best Practices)
+## Strict Engineering Guardrails
 
 - Keep secrets outside inventory files; use environment, vault, or an approved
   credential plugin.
