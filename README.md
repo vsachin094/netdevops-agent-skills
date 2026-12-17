@@ -109,8 +109,11 @@ graph TD
         V12[networking-concepts]
     end
 
-    subgraph OBSERVABILITY["Observability (1)"]
+    subgraph OBSERVABILITY["Observability (4)"]
         O1[network-observability-stack]
+        O2[network-flow-observability]
+        O3[network-log-observability]
+        O4[network-synthetic-monitoring]
     end
 
     subgraph OPERATIONS["Operations (4)"]
@@ -168,7 +171,7 @@ graph TD
     class A1,A2,A3,A4,A5,A6,A7,A8,A9,A10 ansible;
     class TF1,TF2,TF3,TF4,TF5,TF6,TF7,TF8 terraform;
     class V1,V2,V3,V4,V5,V6,V7,V8,V9,V10,V11,V12 testing;
-    class O1 observability;
+    class O1,O2,O3,O4 observability;
     class OP1,OP2,OP3,OP4 operations;
     class N1,N2,N3,N4,N5 nso;
     class U1,U2,U3,U4,U5,U6,U7,U8,U9,U10,U11,U12 utilities;
@@ -242,10 +245,13 @@ graph TD
 | `robot-network-test-automation` | Keyword-driven network test automation — SSH/config validation, connectivity checks, CI reports |
 | `networking-concepts` | Foundational networking concepts reference — OSI/TCP-IP, IP addressing, routing, switching, devices, security fundamentals |
 
-### Observability (1)
+### Observability (4)
 | Skill | Purpose |
 |-------|---------|
 | `network-observability-stack` | Prometheus/Grafana/Loki/Tempo — snmp_exporter, gnmic, PromQL alerts |
+| `network-flow-observability` | NetFlow/IPFIX/sFlow — collector design, sampling, normalized records, traffic analysis |
+| `network-log-observability` | Syslog/event pipelines — RFC parsing, enrichment, search, detections, audit correlation |
+| `network-synthetic-monitoring` | Active probes — ICMP/TCP/DNS/HTTP/TWAMP, distributed measurements, SLOs |
 
 ### Operations (4)
 | Skill | Purpose |

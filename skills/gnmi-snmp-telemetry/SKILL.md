@@ -48,7 +48,7 @@ Provide telemetry paths or OIDs, target versions, collector endpoints, label pol
 
 ### Output / Generated Code
 
-Return collector configuration, sample metrics, PromQL alerts, dashboard JSON where requested, and tests for missing, stale, and recovered telemetry.
+Return collector configuration, sample metrics, PromQL alerts, dashboard JSON where requested, and tests for missing, stale, and recovered telemetry. Keep separate SNMP generator input (`generator.yml`) and generated runtime exporter configuration (`snmp.yml`) artifacts.
 
 ```promql
 # Interface utilization (64-bit counters)
@@ -90,23 +90,41 @@ modules:
 ```
 
 ```yaml
-# gnmic config.yml
-inputs:
-  gnmi:
-    address: "192.0.2.10:57400"
-    subscription:
-      - path: /interfaces/interface/state/counters
-        mode: SAMPLE
-        sample_interval: 10s  # example only; confirm device support and telemetry capacity
-        encoding: PROTO
-    authentication:
-      username: "${GNMI_USER}"
-      password: "${GNMI_PASS}"
+# gnmic/config.yml (illustrative; verify field names for the installed release)
+targets:
+  "192.0.2.10:57400":
+    username: "${GNMI_USER}"
+    password: "${GNMI_PASS}"
+    subscriptions:
+      - interfaces
+    outputs:
+      - prometheus
+
+subscriptions:
+  interfaces:
+    paths:
+      - /interfaces/interface/state/counters
+    mode: stream
+    stream-mode: sample
+    sample-interval: 10s  # example only; confirm device support and telemetry capacity
+    encoding: proto
+
+outputs:
+  prometheus:
+    type: prometheus
+    listen: ":9804"
+    path: /metrics
 ```
+
+This example uses gNMIc's Prometheus scrape output. Prometheus remote-write
+is a separate gNMIc output type; select it only when intended and adapt the
+configuration to the installed gNMIc release.
 
 ## Validation, Linting & Testing Commands
 
 - Run Prometheus rule checks and exporter/gNMI config validation.
+- Generate `snmp.yml` from `generator.yml` with the `generator` binary, then run `snmp_exporter --config.file=snmp.yml`.
+- Validate gNMIc with the installed release's dry-run/config-check command and confirm target/subscription/output syntax.
 - Test counter reset, scrape outage, label explosion, and interface-speed change cases.
 - Run `python3 scripts/validate_skills.py`.
 

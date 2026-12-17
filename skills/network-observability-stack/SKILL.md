@@ -40,8 +40,8 @@ Define the device fleet, telemetry sources (SNMP, gNMI, syslog, NetFlow), label 
 
 1. **Prometheus** — `prometheus.yml` with file_sd for device targets, relabeling for consistent labels.
 2. **snmp_exporter** — `generator.yml` with modules for if_mib, bgp, ospf, vendor MIBs.
-3. **gnmic** — Config with subscriptions, outputs (Prometheus remote write), and TLS auth.
-4. **Loki** — Promtail pipeline for syslog parsing, structured labels, multiline handling.
+3. **gnmic** — Current file-based targets/subscriptions/outputs, with Prometheus pull or remote-write output and TLS auth.
+4. **Loki** — Grafana Alloy pipeline for syslog parsing, structured labels, multiline handling; Alloy replaces end-of-life Promtail.
 5. **Tempo** — OpenTelemetry collector for trace ingestion, sampling policies.
 6. **Grafana** — Provisioned datasources, dashboards as code (JSON), templated variables.
 7. **Alertmanager** — Routes, inhibition, receivers (PagerDuty, Slack, email), templates.
@@ -51,7 +51,7 @@ Define the device fleet, telemetry sources (SNMP, gNMI, syslog, NetFlow), label 
 Validate: scrape targets UP, metric cardinality within budget, alerts fire/recover correctly, dashboards render, logs searchable, traces correlated. Run chaos test: disconnect device → verify alert → reconnect → verify recovery.
 
 1. `promtool check rules rules/*.yml`
-2. `snmp_exporter --config.file=generator.yml` — validate generator
+2. `snmp_exporter --config.file=/etc/snmp_exporter/snmp.yml` — validate runtime exporter configuration
 3. `gnmic --config config.yml subscribe` — test subscription
 4. Load test the intended service and workload using a documented request rate and concurrency; any command-line sample counts should be treated as test parameters, not capacity guidance.
 5. Alert test: `amtool alert add alertname=InterfaceDown severity=critical`
@@ -64,7 +64,7 @@ Provide device inventory, telemetry capabilities, label schema, SLO definitions,
 
 ### Output / Generated Code
 
-Return Prometheus config, snmp_exporter generator, gnmic config, Loki/Promtail config, Grafana dashboards, Alertmanager config, and validation scripts.
+Return Prometheus config, snmp_exporter generator and runtime config, gnmic config, Grafana Alloy/Loki config, Grafana dashboards, Alertmanager config, and validation scripts.
 
 The following intervals, thresholds, addresses, and load-test parameters are
 illustrative only. Select scrape/evaluation intervals and alert thresholds
@@ -113,7 +113,7 @@ scrape_configs:
   - job_name: gnmi
     static_configs:
       - targets:
-          - gnmic:9820
+          - gnmic:9804
 ```
 
 ```yaml
@@ -145,31 +145,65 @@ modules:
 
 ```yaml
 # gnmic/config.yml
-inputs:
-  gnmi:
-    address: "192.0.2.10:57400"
-    subscription:
-      - path: /interfaces/interface/state/counters
-        mode: SAMPLE
-        sample_interval: 10s
-        encoding: PROTO
-      - path: /network-instances/network-instance/protocols/protocol/bgp/neighbors/neighbor/state
-        mode: ON_CHANGE
-        encoding: PROTO
-    authentication:
-      username: "${GNMI_USER}"
-      password: "${GNMI_PASS}"
-    tls:
-      ca_file: "/etc/gnmic/ca.pem"
-      cert_file: "/etc/gnmic/cert.pem"
-      key_file: "/etc/gnmic/key.pem"
+targets:
+  "192.0.2.10:57400":
+    username: "${GNMI_USER}"
+    password: "${GNMI_PASS}"
+    tls-ca: "/etc/gnmic/ca.pem"
+    tls-cert: "/etc/gnmic/cert.pem"
+    tls-key: "/etc/gnmic/key.pem"
+    subscriptions:
+      - interfaces
+      - bgp
+    outputs:
+      - prometheus
+
+subscriptions:
+  interfaces:
+    paths:
+      - /interfaces/interface/state/counters
+    mode: stream
+    stream-mode: sample
+    sample-interval: 10s
+    encoding: proto
+  bgp:
+    paths:
+      - /network-instances/network-instance/protocols/protocol/bgp/neighbors/neighbor/state
+    mode: stream
+    stream-mode: on-change
+    encoding: proto
 
 outputs:
   prometheus:
-    address: "prometheus:9090/api/v1/write"
-    external_labels:
-      source: gnmi
+    type: prometheus
+    listen: ":9804"
+    path: /metrics
 ```
+
+The example uses gNMIc's Prometheus scrape output. Use gNMIc's
+`prometheus-write` output only when a remote-write deployment is explicitly
+selected, and adapt fields to the installed gNMIc release.
+
+```alloy
+// Grafana Alloy syslog collection (syntax varies by Alloy release)
+loki.source.syslog "network" {
+  listener {
+    address = "0.0.0.0:1514"
+    protocol = "tcp"
+  }
+  forward_to = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
+```
+
+Promtail reached end of life on March 2, 2026. Prefer a maintained
+Grafana Alloy or Loki-compatible collector and test migrated configuration
+against the installed Alloy/Loki releases.
 
 ```promql
 # rules/network-alerts.yml
@@ -248,9 +282,10 @@ groups:
 
 - `promtool check rules rules/*.yml` — validate PromQL syntax
 - `promtool check config prometheus.yml` — validate Prometheus config
-- `snmp_exporter --config.file=generator.yml` — test generator
-- `gnmic --config config.yml subscribe --dry-run` — test gNMI subscription
-- `grafana cli admin verify-dashboard dashboard.json` — validate dashboard
+- `generator generate` (with the snmp_exporter generator binary) — generate `snmp.yml` from `generator.yml`
+- `snmp_exporter --config.file=/etc/snmp_exporter/snmp.yml` — test runtime exporter configuration
+- `gnmic --config config.yml subscribe --dry-run` — test gNMI subscription when supported by the installed release
+- Provision dashboards through Grafana and validate JSON/import tooling available for the installed Grafana release
 - Cardinality check: `curl -s prometheus:9090/api/v1/label/__name__/values | jq '.data | length'`
 - Run `python3 scripts/validate_skills.py`.
 
@@ -259,6 +294,7 @@ groups:
 - [Prometheus best practices](https://prometheus.io/docs/practices/naming/)
 - [snmp_exporter generator](https://github.com/prometheus/snmp_exporter/tree/main/generator)
 - [gnmic documentation](https://gnmic.kmrd.dev/)
+- [Grafana Alloy migration](https://grafana.com/docs/alloy/latest/set-up/migrate/from-promtail/)
 - [Grafana provisioning](https://grafana.com/docs/grafana/latest/administration/provisioning/)
 
 ## Offline Execution Contract
